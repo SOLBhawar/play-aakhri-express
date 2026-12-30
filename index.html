@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aakhri Express</title>
+<meta name="description" content="The last train home is full of zombies. Bat them out of the train. Free to play in your browser.">
+<meta property="og:title" content="Aakhri Express">
+<meta property="og:description" content="The last train home is full of zombies. Bat them out of the train.">
+<meta property="og:image" content="https://solbhawar.github.io/play-aakhri-express/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #1B2550; overflow: hidden; font-family: ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif; color: #FFF4DC; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+  #load { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 16px 7vh; box-sizing: border-box; background: linear-gradient(#1B255000 45%, #1B2550 92%), url(cover.jpg) center / cover #1B2550; text-align: center; }
+  h1 { margin: 0; padding: 8px 26px; font-size: clamp(26px, 5vw, 54px); color: #2A1B33; background: #F6C62E; border: 5px solid #2A1B33; border-radius: 18px; }
+  #bar { width: min(420px, 80vw); height: 20px; background: #2A1B33; border: 4px solid #FFF4DC; border-radius: 14px; overflow: hidden; }
+  #fill { width: 0; height: 100%; background: #D93A32; transition: width .2s; }
+  #say { font-size: 17px; line-height: 1.45; max-width: 560px; }
+  #full { position: fixed; right: 12px; bottom: 12px; display: none; padding: 9px 16px; font: inherit; font-size: 15px; color: #FFF4DC; background: #2A1B33CC; border: 3px solid #FFF4DC; border-radius: 13px; cursor: pointer; }
+  #full:focus-visible { outline: 3px solid #F6C62E; }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="-1"></canvas>
+<div id="load"><h1>AAKHRI EXPRESS</h1><div id="bar"><div id="fill"></div></div><div id="say" role="status">Loading the train…</div></div>
+<button id="full">Full screen</button>
+<script>
+  const $ = id => document.getElementById(id), canvas = $("game"), say = t => $("say").textContent = t;
+  const phone = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
+  const config = {
+    dataUrl: "Build/7174f6e774170c76241ae17f3294a257.data.unityweb", frameworkUrl: "Build/9047d5578fe06d9c4b9fa16ecfb0c3fd.framework.js.unityweb", codeUrl: "Build/3b8b9f792cae274545a389bc09b1ebf3.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets", autoSyncPersistentDataPath: true, companyName: "SOLBhawar", productName: "Aakhri Express", productVersion: "0.3.2",
+    // sharp enough on high resolution screens without drawing four times the picture
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), arguments: window.gameArguments || [],
+    showBanner: (text, type) => { console[type === "error" ? "error" : "warn"](text); if (type === "error") fail(); }
+  };
+  function fail() { $("load").style.display = "flex"; $("bar").style.display = "none"; say("The game could not start in this browser. Please try the newest Chrome, Edge, Firefox or Safari on a computer."); }
+  canvas.addEventListener("contextmenu", e => e.preventDefault());   // right click throws milk
+  $("full").onclick = () => { document.documentElement.requestFullscreen?.(); $("full").blur(); canvas.focus(); };
+  document.addEventListener("fullscreenchange", () => $("full").style.display = document.fullscreenElement ? "none" : "block");
+  if (phone) { $("bar").style.display = "none"; say("This game needs a keyboard. Please open this page on a computer."); }
+  else {
+    const s = document.createElement("script"); s.src = "Build/99718d3452eb0430d334a6876aedacf3.loader.js"; s.onerror = fail;
+    s.onload = () => createUnityInstance(canvas, config, p => { $("fill").style.width = p * 100 + "%"; if (p > .89) say("Zombies are getting on…"); })
+      .then(game => { window.game = game; $("load").style.display = "none"; if (document.documentElement.requestFullscreen) $("full").style.display = "block"; canvas.focus(); }).catch(e => { console.error(e); fail(); });
+    document.body.appendChild(s);
+  }
+</script>
+</body>
+</html>
